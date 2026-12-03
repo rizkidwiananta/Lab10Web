@@ -175,5 +175,3 @@ Integrasi dengan CRUD data barang menunjukkan bahwa konsep OOP dan modular dapat
 
 1. Modul Praktikum 10 — PHP OOP dan Framework Modular.
 2. Modul Praktikum 9 — PHP Modular.
-3. Dokumentasi PHP: https://www.php.net/docs.php
-4. Dokumentasi MySQL: https://dev.mysql.com/doc/
