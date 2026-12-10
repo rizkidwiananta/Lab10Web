@@ -65,11 +65,6 @@ class Database
         return $stmt->execute();
     }
 
-    /*
-     * Method get(), insert(), update(), dan delete() disediakan sebagai
-     * antarmuka operasi data untuk tabel data_barang pada project integrasi.
-     * Method khusus Barang di atas tetap dipakai oleh halaman CRUD.
-     */
     public function get($id)
     {
         return $this->getBarang($id);
@@ -93,5 +88,37 @@ class Database
     public function close()
     {
         $this->conn->close();
+    }
+
+
+    public function findUserByEmail($email)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, nama, email, password_hash, role
+             FROM users WHERE email = ? LIMIT 1"
+        );
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        return $result->fetch_assoc() ?: null;
+    }
+
+    public function registerUser($nama, $email, $passwordHash)
+    {
+        $role = "user"; // role admin hanya diatur lewat phpMyAdmin
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, password_hash, role)
+             VALUES (?, ?, ?, ?)"
+        );
+        $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
+        return $stmt->execute();
+    }
+
+    public function getAllUsers()
+    {
+        $result = $this->conn->query(
+            "SELECT id, nama, email, role FROM users ORDER BY id ASC"
+        );
+        return $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     }
 }

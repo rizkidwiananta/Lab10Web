@@ -1,179 +1,217 @@
-# Lab10Web — Praktikum 10 PHP OOP dan Framework Modular
+# Lab11Web — Autentikasi dan Manajemen Sesi PHP
 
 ## Identitas
-
 - **Nama:** RIZKI DWI ANANTA
 - **NIM:** 312510369
 - **Mata Kuliah:** Pemrograman Web
-- **Pertemuan:** 10
-- **Topik:** PHP OOP dan Framework Modular
-
----
+- **Pertemuan:** 11
+- **Topik:** Autentikasi dan Manajemen Sesi PHP (lanjutan Praktikum 10 — PHP OOP dan Framework Modular)
 
 ## Tujuan Praktikum
-
-1. Memahami konsep Object-Oriented Programming (OOP) pada PHP.
-2. Membuat class, object, property, constructor, dan method.
-3. Membuat class Form untuk menghasilkan elemen formulir HTML.
-4. Membuat class Database untuk mengelola koneksi dan operasi database.
-5. Memahami struktur aplikasi PHP modular dan sistem routing.
-6. Mengintegrasikan konsep OOP dan modular dengan fitur CRUD.
-
----
+1. Memahami konsep autentikasi, otorisasi, session, dan cookie.
+2. Membuat registrasi pengguna dengan password hash.
+3. Mengimplementasikan login, logout, dan verifikasi password.
+4. Mengelola session PHP serta membatasi akses route berdasarkan status login dan role.
+5. Mengintegrasikan fitur autentikasi dengan class Database, router, module, dan template Praktikum 10.
 
 ## Teknologi yang Digunakan
-
-- PHP
-- MySQL
-- MySQLi
-- HTML
-- CSS
+- PHP (OOP, session, `password_hash()`, `password_verify()`)
+- MySQL dengan MySQLi (prepared statement)
+- HTML dan CSS
 - XAMPP
 - Visual Studio Code
 
----
-
 ## Struktur Folder
+Project ini melanjutkan base project Praktikum 10 (folder `lab10_php_oop`). Bagian yang ditambahkan atau diubah pada Praktikum 11 diberi tanda.
 
 ```text
 lab10_php_oop/
 ├── assets/
 │   └── css/
-│       └── style.css
+│       └── style.css              (diubah: gaya form autentikasi)
 ├── class/
-│   ├── Database.php
+│   ├── Auth.php                   (BARU)
+│   ├── Database.php               (diubah: 3 method baru)
 │   └── Form.php
 ├── helpers/
 │   └── functions.php
 ├── module/
+│   ├── admin/                     (BARU)
+│   │   └── kelola.php
+│   ├── auth/                      (BARU)
+│   │   ├── login.php
+│   │   ├── logout.php
+│   │   └── register.php
 │   ├── dashboard/
-│   │   └── index.php
+│   │   └── index.php              (diubah: wajib login, menampilkan data session)
 │   ├── home/
-│   │   └── index.php
-│   ├── profil/
 │   │   └── index.php
 │   ├── kontak/
 │   │   └── index.php
+│   ├── profil/
+│   │   ├── index.php
+│   │   └── akun.php               (BARU: profil dari session)
 │   ├── system/
 │   │   └── 404.php
 │   └── user/
-│       ├── list.php
+│       ├── list.php               (diubah: tombol aksi hanya untuk yang login)
 │       ├── add.php
 │       ├── edit.php
 │       └── delete.php
 ├── template/
 │   ├── header.php
-│   ├── sidebar.php
+│   ├── sidebar.php                (diubah: menu sesuai status login dan role)
 │   └── footer.php
+├── screenshots/                   (dokumentasi gambar)
 ├── gambar/
 ├── .htaccess
 ├── config.php
-├── database.sql
-├── index.php
-├── mobil.php
-├── mahasiswa.php
-├── produk.php
-├── form_input.php
-├── database_test.php
+├── database.sql                   (diubah: tabel users)
+├── migrasi_praktikum11.sql        (BARU)
+├── index.php                      (diubah: session, route auth, proteksi route)
 └── README.md
 ```
 
----
-
 ## Cara Menjalankan
+1. Letakkan folder project di `C:\xampp\htdocs\lab10_php_oop`.
+2. Nyalakan modul **Apache** dan **MySQL** pada XAMPP Control Panel. Pastikan `mod_rewrite` aktif.
+3. Periksa konfigurasi database pada `config.php` (host `localhost`, user `root`, password kosong, database `latihan1`).
+4. Buka `http://localhost/phpmyadmin/`, pilih database `latihan1`, lalu jalankan isi file `migrasi_praktikum11.sql` pada tab **SQL** untuk membuat tabel `users`. Jika database dibuat dari awal, cukup import `database.sql`.
+5. Buka `http://localhost/lab10_php_oop/auth/register` untuk membuat akun, lalu login di `http://localhost/lab10_php_oop/auth/login`.
 
-1. Letakkan folder proyek di dalam `C:\xampp\htdocs\lab10_php_oop`.
-2. Jalankan **Apache** dan **MySQL** melalui XAMPP.
-3. Buka `http://localhost/phpmyadmin/`.
-4. Import file `database.sql` untuk membuat database `latihan1` dan tabel `data_barang`.
-5. Periksa konfigurasi koneksi pada file `config.php`.
-6. Buka browser dan akses:
+## Skema Tabel `users`
 
-   `http://localhost/lab10_php_oop/dashboard`
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | INT(10), PRIMARY KEY, AUTO_INCREMENT | ID pengguna |
+| `nama` | VARCHAR(100) | Nama pengguna |
+| `email` | VARCHAR(100), UNIQUE | Email untuk login |
+| `password_hash` | VARCHAR(255) | Hasil `password_hash()`, bukan password asli |
+| `role` | VARCHAR(20), default `user` | `user` atau `admin` |
 
-7. Gunakan menu navigasi untuk membuka halaman aplikasi dan Data Barang.
+## Daftar Route
+
+| Route | Akses |
+|---|---|
+| `/home`, `/profil`, `/kontak`, `/user/list` | Publik (tombol ubah dan hapus pada `user/list` hanya tampil jika sudah login) |
+| `/auth/register`, `/auth/login` | Publik |
+| `/auth/logout` | Mengakhiri session dan cookie session |
+| `/dashboard` (`dashboard/index`) | Wajib login |
+| `/profil/akun` | Wajib login (nama, email, dan role dari session) |
+| `/user/add`, `/user/edit`, `/user/delete` | Wajib login |
+| `/admin/kelola` | Role `admin` saja (selain itu 403) |
+| Route lain | 404 |
+
+## Akun Uji
+Password tidak dicantumkan pada repository.
+
+| Email | Role | Cara membuat |
+|---|---|---|
+| `rizkidwiananta@gmail.com` | admin | Daftar lewat form registrasi, lalu ubah role lewat phpMyAdmin |
+| `seto@gmail.com` | user | Daftar lewat form registrasi |
+
+Perintah untuk menjadikan sebuah akun admin:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'rizkidwiananta@gmail.com';
+```
 
 ---
 
 ## Langkah Kerja & Dokumentasi
 
-### A. Membuat Class dan Object
+### A. Persiapan Database
+Tabel `users` belum ada pada database `latihan1` karena `database.sql` Praktikum 10 hanya berisi `data_barang`. Karena itu tabel dibuat lengkap dengan kolom `id`, `nama`, `email` (unik), `password_hash`, dan `role` menggunakan `migrasi_praktikum11.sql`.
 
-Membuat file `mobil.php` dan `mahasiswa.php` sebagai latihan dasar OOP. Class Mobil memiliki property warna, merk, dan harga serta method untuk mengubah warna dan menampilkan informasi mobil.
+**Screenshot:**
+![Struktur Tabel users](screenshots/04-hash-password.png)
 
-Class Mahasiswa digunakan untuk menyimpan data mahasiswa dan mengubah program studi. Latihan ini menunjukkan penggunaan object, constructor, property, dan method.
+### B. Memperluas Class Database (`class/Database.php`)
+Menambahkan method `findUserByEmail()` untuk mencari pengguna berdasarkan email, `registerUser()` untuk menyimpan pengguna baru dengan role `user`, dan `getAllUsers()` untuk halaman admin. Semua query memakai prepared statement. Method CRUD Praktikum 10 tidak diubah.
 
+### C. Membuat Class Auth (`class/Auth.php`)
+Class `Auth` memusatkan pemeriksaan status login dan role melalui method `check()`, `user()`, `requireLogin()`, dan `requireRole()`. Jika belum login, pengguna dialihkan ke `/auth/login`. Jika role tidak sesuai, server menjawab 403.
 
-### B. Membuat Class Produk
+**Screenshot struktur direktori:**
+![Struktur Direktori](screenshots/01-struktur-direktori.png)
 
-Membuat file `produk.php` sebagai latihan pengayaan OOP. Class Produk memiliki data kode, nama, harga, dan stok. Method digunakan untuk mengubah harga, menambah stok, dan menampilkan informasi produk.
+### D. Memperbarui Front Controller (`index.php`)
+`session_start()` dipanggil paling awal. Route autentikasi ditambahkan ke whitelist, dan route yang wajib login didaftarkan di `$protectedRoutes`. Route `admin/kelola` dibatasi role admin melalui `$roleRoutes`. Pemeriksaan dilakukan di server sebelum template menghasilkan output.
 
+### E. Registrasi (`module/auth/register.php`)
+Form menerima nama, email, password, dan konfirmasi password. Server memvalidasi input (nama dan email valid, password minimal 8 karakter, konfirmasi sama, email belum terdaftar). Password disimpan dengan `password_hash()`. Role selalu `user`, dan field `role` dari form diabaikan sehingga pengguna tidak bisa mendaftar sebagai admin.
 
-### C. Membuat Class Form (`class/Form.php`)
+**Screenshot registrasi berhasil:**
+![Registrasi](screenshots/02-registrasi.png)
 
-Membuat class Form untuk membantu menghasilkan elemen formulir HTML. Field yang digunakan meliputi text, textarea, select, radio, checkbox, password, date, dan file.
-
-Pengujian dilakukan melalui `form_input.php`. Data formulir dikirim menggunakan metode POST dan ditampilkan kembali pada halaman.
-
-
-### D. Membuat Class Database (`class/Database.php`)
-
-Membuat class Database untuk menghubungkan aplikasi PHP dengan MySQL menggunakan MySQLi. Class ini menyediakan method untuk menjalankan query serta mengambil, menambah, mengubah, dan menghapus data barang.
-
-Konfigurasi koneksi disimpan pada `config.php`, sedangkan struktur database tersedia pada `database.sql`.
-
-
-### E. Membuat Struktur Framework Modular
-
-Membagi halaman aplikasi ke dalam folder `module/`, class ke dalam folder `class/`, template ke dalam folder `template/`, dan fungsi bantuan ke dalam folder `helpers/`.
-
-Pemisahan ini membuat kode lebih terorganisasi dan memudahkan pengembangan aplikasi.
+**Screenshot validasi:**
+![Validasi Registrasi](screenshots/03-validasi.png)
 
 
-### F. Membuat Sistem Routing (`index.php`)
+### F. Login dan Logout (`module/auth/login.php`, `module/auth/logout.php`)
+Login mengambil pengguna berdasarkan email lalu memeriksa password dengan `password_verify()`. Jika benar, `session_regenerate_id(true)` dipanggil dan data `id`, `nama`, `email`, `role` disimpan ke `$_SESSION["user"]` (tanpa password). Jika salah, pesan yang ditampilkan bersifat umum. Logout mengosongkan session, menghapus cookie session, lalu memanggil `session_destroy()`.
 
-Membuat `index.php` sebagai front controller untuk mengatur halaman yang akan ditampilkan berdasarkan URL. Daftar route digunakan agar hanya halaman yang telah ditentukan yang dapat diakses.
+**Screenshot login gagal:**
+![Login Gagal](screenshots/05-login-gagal.png)
 
-File `.htaccess` membantu mengarahkan URL ke front controller. Jika route tidak ditemukan, aplikasi menampilkan halaman 404.
+### G. Dashboard dan Profil Akun
+Dashboard menampilkan nama, email, dan role dari session. Halaman `profil/akun` menampilkan data akun yang sedang login. Keduanya hanya dapat dibuka setelah login.
 
+**Screenshot profil akun:**
+![Profil Akun](screenshots/11-profil-akun.png)
 
-### G. Membuat Halaman dan Template
+### H. Pembatasan Akses Route
+Dashboard, profil akun, tambah, ubah, dan hapus barang tidak dapat dibuka tanpa login. Server mengalihkan ke halaman login.
 
-Membuat halaman Dashboard, Home, Profil, dan Kontak di dalam folder `module/`. Bagian tampilan yang digunakan bersama dipisahkan ke dalam `template/header.php`, `template/sidebar.php`, dan `template/footer.php`.
+**Screenshot akses ditolak setelah logout:**
+![Akses Ditolak](screenshots/07-logout-akses-ditolak.png)
 
+### I. Hak Akses Role
+Route `admin/kelola` hanya dapat dibuka role `admin`. Role `user` mendapat respons 403. Menu "Kelola Pengguna" pada sidebar hanya tampil untuk admin, tetapi yang membatasi akses adalah pemeriksaan di router.
 
-### H. Mengintegrasikan CRUD Data Barang
+**Screenshot role user ditolak (403):**
+![Role User 403](screenshots/09-role-user-403.png)
 
-Mengintegrasikan fitur CRUD dari Praktikum 9 menggunakan class Database. Modul pengelolaan data berada di folder `module/user`.
+**Screenshot role admin berhasil:**
+![Role Admin](screenshots/10-role-admin-kelola.png)
 
-- `list.php` untuk menampilkan data barang (Read).
-- `add.php` untuk menambahkan data barang (Create).
-- `edit.php` untuk mengubah data barang (Update).
-- `delete.php` untuk menghapus data barang (Delete).
+### J. Navigasi Template (`template/sidebar.php`)
+Menu menyesuaikan status login. Pengguna yang belum login melihat Login dan Registrasi. Pengguna yang sudah login melihat Dashboard, Tambah Barang, Akun Saya, dan Logout, serta Kelola Pengguna khusus admin.
 
-Form tambah dan edit juga mendukung unggah gambar barang.
+### K. Integrasi CRUD Praktikum 10
+Halaman CRUD lama tetap berjalan. Daftar barang dapat dilihat siapa saja, sedangkan tambah, ubah, dan hapus hanya dapat dilakukan setelah login.
 
+**Screenshot CRUD setelah login:**
+![CRUD Setelah Login](screenshots/12-crud-setelah-login.png)
 
 ---
 
-## Hasil Akhir Praktikum
+## Kendala dan Solusi
 
-Aplikasi Lab10Web menggabungkan latihan OOP dan framework modular. Aplikasi memiliki contoh class dan object, formulir yang dibuat melalui class Form, koneksi database melalui class Database, sistem routing, template halaman, serta fitur CRUD data barang.
+1. **Error `#1146 - Table 'latihan1.users' doesn't exist`.**
+   Query `UPDATE users SET role = 'admin' ...` gagal karena tabel `users` belum ada di database. Modul mengasumsikan tabel tersebut sudah dibuat pada Praktikum 10, padahal `database.sql` hanya berisi tabel `data_barang`.
+   **Solusi:** membuat tabel `users` lengkap lewat `migrasi_praktikum11.sql`, mendaftarkan akun melalui form registrasi terlebih dahulu, baru menjalankan `UPDATE` untuk mengubah role menjadi admin.
 
+2. **Tampilan form registrasi dan profil belum rapi.**
+   Label dan kolom isian berjejer ke samping karena CSS terbaru belum terpakai.
+   **Solusi:** menambahkan gaya `.auth-form` dan `.tabel-profil` pada `assets/css/style.css`, lalu memuat ulang halaman tanpa cache dengan `Ctrl + F5`.
+
+---
+
+## Hasil Akhir
+Aplikasi Data Barang kini memiliki fitur registrasi, login, logout, session, pembatasan akses route, dan role `user` serta `admin`. Password disimpan sebagai hash, query memakai prepared statement, dan pemeriksaan akses dilakukan di sisi server. Fitur CRUD, class Form, class Database, template, dan routing dari Praktikum 10 tetap berjalan.
 
 ---
 
 ## Kesimpulan
-
-Melalui Praktikum 10, saya mempelajari penerapan konsep OOP dengan membuat class dan object serta menggunakan property dan method. Saya juga memahami penggunaan class Form dan Database, serta penerapan framework modular melalui pemisahan folder, template, dan routing.
-
-Integrasi dengan CRUD data barang menunjukkan bahwa konsep OOP dan modular dapat digunakan untuk membuat aplikasi PHP yang lebih terstruktur dan mudah dikembangkan.
+Melalui Praktikum 11, saya memahami alur autentikasi mulai dari registrasi dengan `password_hash()`, verifikasi dengan `password_verify()`, pembuatan session setelah login, sampai penghapusan session saat logout. Saya juga memahami perbedaan autentikasi dan otorisasi, serta bahwa menyembunyikan menu tidak cukup sehingga akses harus diperiksa di sisi server pada setiap route yang dilindungi.
 
 ---
 
 ## Referensi
-
-1. Modul Praktikum 10 — PHP OOP dan Framework Modular.
-2. Modul Praktikum 9 — PHP Modular.
-3. Dokumentasi PHP: https://www.php.net/docs.php
-4. Dokumentasi MySQL: https://dev.mysql.com/doc/
+1. Modul Praktikum 11 — Autentikasi dan Manajemen Sesi PHP.
+2. Modul Praktikum 10 — PHP OOP dan Framework Modular.
+3. PHP Manual — Sessions: https://www.php.net/manual/en/book.session.php
+4. PHP Manual — `password_hash()`: https://www.php.net/manual/en/function.password-hash.php
+5. PHP Manual — `password_verify()`: https://www.php.net/manual/en/function.password-verify.php
+6. PHP Manual — MySQLi Prepared Statements: https://www.php.net/manual/en/mysqli.quickstart.preparedstatements.php
