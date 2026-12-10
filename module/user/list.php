@@ -20,7 +20,9 @@ unset($_SESSION["pesan"]);
         <p style="color: red;"><?= htmlspecialchars($pesan, ENT_QUOTES, "UTF-8"); ?></p>
     <?php endif; ?>
 
-    <p><a href="/lab10_php_oop/user/add">+ Tambah Barang</a></p>
+    <?php if (Auth::check()): ?>
+        <p><a href="/lab10_php_oop/user/add">+ Tambah Barang</a></p>
+    <?php endif; ?>
 
     <table border="1" cellpadding="10" cellspacing="0" width="100%">
         <thead>
@@ -55,11 +57,15 @@ unset($_SESSION["pesan"]);
                     <td><?= formatRupiah($row["harga_jual"]); ?></td>
                     <td><?= (int) $row["stok"]; ?></td>
                     <td>
+                        <?php if (Auth::check()): ?>
                         <a href="/lab10_php_oop/user/edit?id=<?= (int) $row["id_barang"]; ?>">Ubah</a>
                         <form action="/lab10_php_oop/user/delete" method="POST" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus barang ini?');">
                             <input type="hidden" name="id" value="<?= (int) $row["id_barang"]; ?>">
                             <button type="submit">Hapus</button>
                         </form>
+                        <?php else: ?>
+                            <em>Login untuk mengubah</em>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
