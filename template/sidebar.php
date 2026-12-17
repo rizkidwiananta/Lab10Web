@@ -13,6 +13,9 @@
     <a href="/lab10_php_oop/admin/kelola">Kelola Pengguna</a>
     <?php endif; ?>
 <?php endif; ?>
+    <a href="/lab10_php_oop/artikel/index">Artikel</a>
+    <a href="/lab10_php_oop/kategori/index">Kategori</a>
+    <a href="/lab10_php_oop/artikel/api-demo">Demo API</a>
     <a href="/lab10_php_oop/form_input.php">Latihan Form</a>
     <a href="/lab10_php_oop/mobil.php">Latihan Mobil</a>
 <?php if (Auth::check()): ?>

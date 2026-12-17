@@ -3,14 +3,14 @@ class Database
 {
     protected $conn;
 
-    public function __construct()
+    public function __construct($dbName = null)
     {
         require __DIR__ . '/../config.php';
         $this->conn = new mysqli(
             $config["host"],
             $config["username"],
             $config["password"],
-            $config["db_name"]
+            $dbName ?? $config["db_name"]
         );
 
         if ($this->conn->connect_error) {
@@ -83,6 +83,73 @@ class Database
     public function delete($id)
     {
         return $this->deleteBarang($id);
+    }
+
+    public function getInsertId()
+    {
+        return $this->conn->insert_id;
+    }
+
+    // Latihan 3 Praktikum 10
+    public function insertUser($nama, $email)
+    {
+        return $this->jalankan("INSERT INTO users (nama, email) VALUES (?, ?)", "ss", [$nama, $email]);
+    }
+
+    public function deleteUser($id)
+    {
+        return $this->jalankan("DELETE FROM users WHERE id = ?", "i", [$id]);
+    }
+
+    private function jalankan($sql, $types, $params)
+    {
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param($types, ...$params);
+        return $stmt->execute();
+    }
+
+    // Pengayaan: artikel dan kategori
+    public function getAllArtikel()
+    {
+        return $this->conn->query("SELECT a.*, k.nama AS kategori FROM artikel a JOIN kategori k ON k.id = a.kategori_id ORDER BY a.id DESC")->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function getArtikel($id)
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM artikel WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        return $stmt->get_result()->fetch_assoc();
+    }
+
+    public function insertArtikel($d)
+    {
+        return $this->jalankan("INSERT INTO artikel (judul, kategori_id, status, tag, isi) VALUES (?, ?, ?, ?, ?)", "sisss", [$d["judul"], $d["kategori_id"], $d["status"], $d["tag"], $d["isi"]]);
+    }
+
+    public function updateArtikel($id, $d)
+    {
+        return $this->jalankan("UPDATE artikel SET judul=?, kategori_id=?, status=?, tag=?, isi=? WHERE id=?", "sisssi", [$d["judul"], $d["kategori_id"], $d["status"], $d["tag"], $d["isi"], $id]);
+    }
+
+    public function deleteArtikel($id)
+    {
+        return $this->jalankan("DELETE FROM artikel WHERE id = ?", "i", [$id]);
+    }
+
+    public function getAllKategori()
+    {
+        return $this->conn->query("SELECT id, nama FROM kategori ORDER BY nama")->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function insertKategori($nama)
+    {
+        return $this->jalankan("INSERT INTO kategori (nama) VALUES (?)", "s", [$nama]);
+    }
+
+    public function updateKategori($id, $nama)
+    {
+        return $this->jalankan("UPDATE kategori SET nama=? WHERE id=?", "si", [$nama, $id]);
     }
 
     public function close()

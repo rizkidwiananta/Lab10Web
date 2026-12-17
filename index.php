@@ -27,6 +27,15 @@ $routes = [
     "user/add" => __DIR__ . "/module/user/add.php",
     "user/edit" => __DIR__ . "/module/user/edit.php",
     "user/delete" => __DIR__ . "/module/user/delete.php",
+    // Praktikum 12
+    "artikel/api-demo" => __DIR__ . "/module/artikel/api-demo.php",
+    "artikel/index" => __DIR__ . "/module/artikel/index.php",
+    "artikel/tambah" => __DIR__ . "/module/artikel/form.php",
+    "artikel/ubah" => __DIR__ . "/module/artikel/form.php",
+    "artikel/hapus" => __DIR__ . "/module/artikel/hapus.php",
+    "kategori/index" => __DIR__ . "/module/kategori/index.php",
+    "kategori/tambah" => __DIR__ . "/module/kategori/form.php",
+    "kategori/ubah" => __DIR__ . "/module/kategori/form.php",
     // Praktikum 11
     "auth/register" => __DIR__ . "/module/auth/register.php",
     "auth/login" => __DIR__ . "/module/auth/login.php",
@@ -40,6 +49,11 @@ $protectedRoutes = [
     "user/add",
     "user/edit",
     "user/delete",
+    "artikel/tambah",
+    "artikel/ubah",
+    "artikel/hapus",
+    "kategori/tambah",
+    "kategori/ubah",
 ];
 
 $roleRoutes = [

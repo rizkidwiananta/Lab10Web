@@ -1,83 +1,98 @@
-# Lab11Web — Autentikasi dan Manajemen Sesi PHP
+# Lab12Web — Integrasi API dan Web Dinamis
 
 ## Identitas
 - **Nama:** RIZKI DWI ANANTA
 - **NIM:** 312510369
 - **Mata Kuliah:** Pemrograman Web
-- **Pertemuan:** 11
-- **Topik:** Autentikasi dan Manajemen Sesi PHP (lanjutan Praktikum 10 — PHP OOP dan Framework Modular)
+- **Pertemuan:** 12
+- **Topik:** REST API, JSON, HTTP Method, dan Fetch/AJAX (lanjutan Praktikum 10 dan 11)
 
 ## Tujuan Praktikum
-1. Memahami konsep autentikasi, otorisasi, session, dan cookie.
-2. Membuat registrasi pengguna dengan password hash.
-3. Mengimplementasikan login, logout, dan verifikasi password.
-4. Mengelola session PHP serta membatasi akses route berdasarkan status login dan role.
-5. Mengintegrasikan fitur autentikasi dengan class Database, router, module, dan template Praktikum 10.
+1. Memahami API, REST, endpoint, request, response, dan JSON.
+2. Mengenal HTTP method GET, POST, PUT/PATCH, dan DELETE.
+3. Membangun endpoint yang menghasilkan JSON dengan status HTTP yang sesuai.
+4. Mengambil dan mengirim data dengan Fetch tanpa memuat ulang halaman.
+5. Menerapkan validasi dan autentikasi pada endpoint.
 
 ## Teknologi yang Digunakan
-- PHP (OOP, session, `password_hash()`, `password_verify()`)
+- PHP (OOP, session, JSON)
 - MySQL dengan MySQLi (prepared statement)
-- HTML dan CSS
+- HTML, CSS, dan JavaScript (Fetch API)
 - XAMPP
 - Visual Studio Code
 
 ## Struktur Folder
-Project ini melanjutkan base project Praktikum 10 (folder `lab10_php_oop`). Bagian yang ditambahkan atau diubah pada Praktikum 11 diberi tanda.
+Project ini melanjutkan base project Praktikum 10 dan 11 (folder `lab10_php_oop`). Bagian yang ditambahkan atau diubah diberi tanda.
 
 ```text
 lab10_php_oop/
+├── api/
+│   └── artikel.php                (BARU)
 ├── assets/
-│   └── css/
-│       └── style.css              (diubah: gaya form autentikasi)
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── artikel-api.js         (BARU)
 ├── class/
-│   ├── Auth.php                   (BARU)
-│   ├── Database.php               (diubah: 3 method baru)
+│   ├── Auth.php
+│   ├── Database.php               (diubah: method user, artikel, kategori, getInsertId)
 │   └── Form.php
 ├── helpers/
 │   └── functions.php
 ├── module/
-│   ├── admin/                     (BARU)
-│   │   └── kelola.php
-│   ├── auth/                      (BARU)
-│   │   ├── login.php
-│   │   ├── logout.php
-│   │   └── register.php
+│   ├── artikel/                   (BARU: index, form, hapus, api-demo)
+│   ├── kategori/                  (BARU: index, form)
+│   ├── admin/
+│   ├── auth/
 │   ├── dashboard/
-│   │   └── index.php              (diubah: wajib login, menampilkan data session)
 │   ├── home/
-│   │   └── index.php
 │   ├── kontak/
-│   │   └── index.php
 │   ├── profil/
-│   │   ├── index.php
-│   │   └── akun.php               (BARU: profil dari session)
 │   ├── system/
-│   │   └── 404.php
 │   └── user/
-│       ├── list.php               (diubah: tombol aksi hanya untuk yang login)
-│       ├── add.php
-│       ├── edit.php
-│       └── delete.php
-├── template/
-│   ├── header.php
-│   ├── sidebar.php                (diubah: menu sesuai status login dan role)
-│   └── footer.php
-├── screenshots/                   (dokumentasi gambar)
-├── gambar/
+├── template/                      (diubah: menu baru pada sidebar.php)
+├── screenshots/
 ├── .htaccess
 ├── config.php
-├── database.sql                   (diubah: tabel users)
-├── migrasi_praktikum11.sql        (BARU)
-├── index.php                      (diubah: session, route auth, proteksi route)
+├── database.sql
+├── migrasi_praktikum11.sql
+├── praktikum10_tambahan.sql       (BARU)
+├── latihan_user.php               (BARU)
+├── index.php                      (diubah: route baru)
 └── README.md
 ```
 
 ## Cara Menjalankan
 1. Letakkan folder project di `C:\xampp\htdocs\lab10_php_oop`.
-2. Nyalakan modul **Apache** dan **MySQL** pada XAMPP Control Panel. Pastikan `mod_rewrite` aktif.
-3. Periksa konfigurasi database pada `config.php` (host `localhost`, user `root`, password kosong, database `latihan1`).
-4. Buka `http://localhost/phpmyadmin/`, pilih database `latihan1`, lalu jalankan isi file `migrasi_praktikum11.sql` pada tab **SQL** untuk membuat tabel `users`. Jika database dibuat dari awal, cukup import `database.sql`.
-5. Buka `http://localhost/lab10_php_oop/auth/register` untuk membuat akun, lalu login di `http://localhost/lab10_php_oop/auth/login`.
+2. Nyalakan **Apache** dan **MySQL** pada XAMPP. Pastikan `mod_rewrite` aktif.
+3. Di phpMyAdmin, import `database.sql`, lalu `praktikum10_tambahan.sql`.
+4. Periksa `config.php` (host `localhost`, user `root`, password kosong, database `latihan1`).
+5. Registrasi dan login, lalu buka `http://localhost/lab10_php_oop/artikel/api-demo`.
+
+## Daftar Endpoint API
+
+Endpoint: `/lab10_php_oop/api/artikel.php` (memakai tabel `data_barang`).
+
+| Method | URL | Akses | Sukses |
+|---|---|---|---|
+| GET | `api/artikel.php` | Publik | 200 |
+| POST | `api/artikel.php` | Login + CSRF | 201 |
+| PUT / PATCH | `api/artikel.php?id=5` | Login + CSRF | 200 |
+| DELETE | `api/artikel.php?id=5` | Login + CSRF | 200 |
+
+Request POST/PUT (header `Content-Type: application/json` dan `X-CSRF-Token`); PATCH cukup field yang diubah:
+
+```json
+{"nama":"Mouse","kategori":"Komputer","harga_beli":50000,"harga_jual":75000,"stok":10}
+```
+
+Response berhasil:
+
+```json
+{"success":true,"message":"Barang berhasil ditambahkan","id":5}
+```
+
+Status gagal: 400 (input/ID), 401 (belum login), 403 (CSRF), 404 (data tidak ada), 405 (method), 500 (server).
 
 ## Skema Tabel `users`
 
@@ -100,6 +115,9 @@ lab10_php_oop/
 | `/profil/akun` | Wajib login (nama, email, dan role dari session) |
 | `/user/add`, `/user/edit`, `/user/delete` | Wajib login |
 | `/admin/kelola` | Role `admin` saja (selain itu 403) |
+| `/artikel/index`, `/artikel/api-demo`, `/kategori/index` | Publik |
+| `/artikel/tambah`, `/artikel/ubah`, `/artikel/hapus` | Wajib login |
+| `/kategori/tambah`, `/kategori/ubah` | Wajib login |
 | Route lain | 404 |
 
 ## Akun Uji
@@ -121,97 +139,83 @@ UPDATE users SET role = 'admin' WHERE email = 'rizkidwiananta@gmail.com';
 ## Langkah Kerja & Dokumentasi
 
 ### A. Persiapan Database
-Tabel `users` belum ada pada database `latihan1` karena `database.sql` Praktikum 10 hanya berisi `data_barang`. Karena itu tabel dibuat lengkap dengan kolom `id`, `nama`, `email` (unik), `password_hash`, dan `role` menggunakan `migrasi_praktikum11.sql`.
+API memakai tabel `data_barang`. Tabel `kategori` dan `artikel` (database `latihan1`) serta `users` (database `latihan_oop`) dibuat lewat `praktikum10_tambahan.sql`.
 
-**Screenshot:**
-![Struktur Tabel users](screenshots/04-hash-password.png)
+### B. Endpoint GET (`api/artikel.php`)
+Endpoint mengirim daftar barang dalam JSON murni tanpa header dan footer HTML.
 
-### B. Memperluas Class Database (`class/Database.php`)
-Menambahkan method `findUserByEmail()` untuk mencari pengguna berdasarkan email, `registerUser()` untuk menyimpan pengguna baru dengan role `user`, dan `getAllUsers()` untuk halaman admin. Semua query memakai prepared statement. Method CRUD Praktikum 10 tidak diubah.
+**Screenshot JSON endpoint:**
+![JSON endpoint](screenshots/p12-01-get-json.png)
 
-### C. Membuat Class Auth (`class/Auth.php`)
-Class `Auth` memusatkan pemeriksaan status login dan role melalui method `check()`, `user()`, `requireLogin()`, dan `requireRole()`. Jika belum login, pengguna dialihkan ke `/auth/login`. Jika role tidak sesuai, server menjawab 403.
+### C. Mengambil Data dengan Fetch (`assets/js/artikel-api.js`)
+Fungsi `loadArtikel()` memeriksa `response.ok`, lalu menampilkan data dengan `textContent`. Tersedia tampilan loading, data kosong, dan error.
 
-**Screenshot struktur direktori:**
-![Struktur Direktori](screenshots/01-struktur-direktori.png)
+**Screenshot halaman demo API:**
+![halaman demo API](screenshots/p12-02-halaman-demo.png)
 
-### D. Memperbarui Front Controller (`index.php`)
-`session_start()` dipanggil paling awal. Route autentikasi ditambahkan ke whitelist, dan route yang wajib login didaftarkan di `$protectedRoutes`. Route `admin/kelola` dibatasi role admin melalui `$roleRoutes`. Pemeriksaan dilakukan di server sebelum template menghasilkan output.
+### D. Network Tab
+Request GET diperiksa melalui DevTools → Network.
 
-### E. Registrasi (`module/auth/register.php`)
-Form menerima nama, email, password, dan konfirmasi password. Server memvalidasi input (nama dan email valid, password minimal 8 karakter, konfirmasi sama, email belum terdaftar). Password disimpan dengan `password_hash()`. Role selalu `user`, dan field `role` dari form diabaikan sehingga pengguna tidak bisa mendaftar sebagai admin.
+**Screenshot Network GET:**
+![Network GET](screenshots/p12-03-network-get.png)
 
-**Screenshot registrasi berhasil:**
-![Registrasi](screenshots/02-registrasi.png)
+### E. POST Tanpa Login
+Server menolak dengan status 401 dalam bentuk JSON, bukan redirect.
 
-**Screenshot validasi:**
-![Validasi Registrasi](screenshots/03-validasi.png)
+**Screenshot POST tanpa login:**
+![POST tanpa login](screenshots/p12-04-post-401.png)
 
+### F. POST Setelah Login
+Form dikirim dengan Fetch tanpa reload. Server mengembalikan status 201 dan daftar diperbarui.
 
-### F. Login dan Logout (`module/auth/login.php`, `module/auth/logout.php`)
-Login mengambil pengguna berdasarkan email lalu memeriksa password dengan `password_verify()`. Jika benar, `session_regenerate_id(true)` dipanggil dan data `id`, `nama`, `email`, `role` disimpan ke `$_SESSION["user"]` (tanpa password). Jika salah, pesan yang ditampilkan bersifat umum. Logout mengosongkan session, menghapus cookie session, lalu memanggil `session_destroy()`.
+**Screenshot POST berhasil:**
+![POST berhasil](screenshots/p12-05-post-201.png)
 
-**Screenshot login gagal:**
-![Login Gagal](screenshots/05-login-gagal.png)
+### G. Validasi Input
+Data yang kosong atau tidak sesuai ditolak dengan status 400.
 
-### G. Dashboard dan Profil Akun
-Dashboard menampilkan nama, email, dan role dari session. Halaman `profil/akun` menampilkan data akun yang sedang login. Keduanya hanya dapat dibuka setelah login.
+**Screenshot input tidak valid:**
+![input tidak valid](screenshots/p12-06-post-400.png)
 
-**Screenshot profil akun:**
-![Profil Akun](screenshots/11-profil-akun.png)
+### H. Data di Database
+Data hasil POST tersimpan pada tabel `data_barang`.
 
-### H. Pembatasan Akses Route
-Dashboard, profil akun, tambah, ubah, dan hapus barang tidak dapat dibuka tanpa login. Server mengalihkan ke halaman login.
+**Screenshot data tersimpan:**
+![data tersimpan](screenshots/p12-07-database.png)
 
-**Screenshot akses ditolak setelah logout:**
-![Akses Ditolak](screenshots/07-logout-akses-ditolak.png)
+### I. PUT, PATCH, dan DELETE (Pengayaan)
+Memakai ID pada query string, wajib login dan token CSRF. Query menggunakan prepared statement.
 
-### I. Hak Akses Role
-Route `admin/kelola` hanya dapat dibuka role `admin`. Role `user` mendapat respons 403. Menu "Kelola Pengguna" pada sidebar hanya tampil untuk admin, tetapi yang membatasi akses adalah pemeriksaan di router.
+### J. Tambahan Praktikum 10
+`latihan_user.php` untuk insert dan delete user, serta modul artikel (judul, kategori, status, tag, isi) dan modul kategori.
 
-**Screenshot role user ditolak (403):**
-![Role User 403](screenshots/09-role-user-403.png)
-
-**Screenshot role admin berhasil:**
-![Role Admin](screenshots/10-role-admin-kelola.png)
-
-### J. Navigasi Template (`template/sidebar.php`)
-Menu menyesuaikan status login. Pengguna yang belum login melihat Login dan Registrasi. Pengguna yang sudah login melihat Dashboard, Tambah Barang, Akun Saya, dan Logout, serta Kelola Pengguna khusus admin.
-
-### K. Integrasi CRUD Praktikum 10
-Halaman CRUD lama tetap berjalan. Daftar barang dapat dilihat siapa saja, sedangkan tambah, ubah, dan hapus hanya dapat dilakukan setelah login.
-
-**Screenshot CRUD setelah login:**
-![CRUD Setelah Login](screenshots/12-crud-setelah-login.png)
+**Screenshot modul artikel:**
+![modul artikel](screenshots/p12-08-artikel.png)
 
 ---
 
 ## Kendala dan Solusi
 
-1. **Error `#1146 - Table 'latihan1.users' doesn't exist`.**
-   Query `UPDATE users SET role = 'admin' ...` gagal karena tabel `users` belum ada di database. Modul mengasumsikan tabel tersebut sudah dibuat pada Praktikum 10, padahal `database.sql` hanya berisi tabel `data_barang`.
-   **Solusi:** membuat tabel `users` lengkap lewat `migrasi_praktikum11.sql`, mendaftarkan akun melalui form registrasi terlebih dahulu, baru menjalankan `UPDATE` untuk mengubah role menjadi admin.
-
-2. **Tampilan form registrasi dan profil belum rapi.**
-   Label dan kolom isian berjejer ke samping karena CSS terbaru belum terpakai.
-   **Solusi:** menambahkan gaya `.auth-form` dan `.tabel-profil` pada `assets/css/style.css`, lalu memuat ulang halaman tanpa cache dengan `Ctrl + F5`.
+1. **Error `Table 'latihan1.artikel' doesn't exist` dan `Table 'latihan1.kategori' doesn't exist`.**
+   Halaman Artikel dan Kategori gagal dibuka karena tabelnya belum dibuat.
+   **Solusi:** membuat tabel `kategori` dan `artikel` melalui tab SQL phpMyAdmin.
 
 ---
 
 ## Hasil Akhir
-Aplikasi Data Barang kini memiliki fitur registrasi, login, logout, session, pembatasan akses route, dan role `user` serta `admin`. Password disimpan sebagai hash, query memakai prepared statement, dan pemeriksaan akses dilakukan di sisi server. Fitur CRUD, class Form, class Database, template, dan routing dari Praktikum 10 tetap berjalan.
+Aplikasi Data Barang kini memiliki REST API berformat JSON dan halaman yang mengambil serta mengirim data dengan Fetch. Operasi tulis dilindungi login, token CSRF, dan validasi server.
 
 ---
 
 ## Kesimpulan
-Melalui Praktikum 11, saya memahami alur autentikasi mulai dari registrasi dengan `password_hash()`, verifikasi dengan `password_verify()`, pembuatan session setelah login, sampai penghapusan session saat logout. Saya juga memahami perbedaan autentikasi dan otorisasi, serta bahwa menyembunyikan menu tidak cukup sehingga akses harus diperiksa di sisi server pada setiap route yang dilindungi.
+Melalui Praktikum 12, saya memahami cara membuat endpoint API, memakai HTTP method dan status yang sesuai, serta bertukar data JSON dengan Fetch tanpa memuat ulang halaman.
 
 ---
 
 ## Referensi
-1. Modul Praktikum 11 — Autentikasi dan Manajemen Sesi PHP.
-2. Modul Praktikum 10 — PHP OOP dan Framework Modular.
-3. PHP Manual — Sessions: https://www.php.net/manual/en/book.session.php
-4. PHP Manual — `password_hash()`: https://www.php.net/manual/en/function.password-hash.php
-5. PHP Manual — `password_verify()`: https://www.php.net/manual/en/function.password-verify.php
-6. PHP Manual — MySQLi Prepared Statements: https://www.php.net/manual/en/mysqli.quickstart.preparedstatements.php
+1. Modul Praktikum 12 — Integrasi API dan Web Dinamis.
+2. Modul Praktikum 11 — Autentikasi dan Manajemen Sesi PHP.
+3. Modul Praktikum 10 — PHP OOP dan Framework Modular.
+4. MDN — Using the Fetch API: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+5. PHP Manual — `json_encode()`: https://www.php.net/manual/en/function.json-encode.php
+6. PHP Manual — `json_decode()`: https://www.php.net/manual/en/function.json-decode.php
